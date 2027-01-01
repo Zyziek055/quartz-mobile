@@ -21,6 +21,8 @@ function fingerprint(env) {
     hash.update(JSON.stringify([name, env[name]]))
   for (const file of [
     "package-lock.json",
+    "LICENSE",
+    "docs/FLEXSEARCH-LICENSE.txt",
     ...["src", "web"].flatMap((dir) =>
       fs
         .readdirSync(dir)

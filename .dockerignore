@@ -3,16 +3,40 @@
 !LICENSE
 !package.json
 !package-lock.json
-!src/**
-!web/**
-!examples/demo-vault/**
-**/.*
-**/*.pem
-**/*.key
-**/secrets
-**/deploy_key*
-**/known_hosts
-**/id_ed25519*
-**/id_rsa*
-**/*.p12
-**/*.pfx
+!docs/FLEXSEARCH-LICENSE.txt
+!src/quartz-lock.patch
+!examples/demo-vault/Agents/Agent Loops.md
+!examples/demo-vault/Agents/Agent Skills.md
+!examples/demo-vault/Agents/BMAD.md
+!examples/demo-vault/Agents/Context Engineering.md
+!examples/demo-vault/Agents/Tool Calling.md
+!examples/demo-vault/Learning/Activation Functions.md
+!examples/demo-vault/Learning/Backpropagation.md
+!examples/demo-vault/Learning/Gradient Descent.md
+!examples/demo-vault/Learning/Linear Regression.md
+!examples/demo-vault/Learning/Multilayer Perceptron.md
+!examples/demo-vault/Learning/ReLU.md
+!examples/demo-vault/Learning/Regularization.md
+!examples/demo-vault/Learning/Statistics.md
+!examples/demo-vault/Notebook/Journal.md
+!examples/demo-vault/Notebook/Q1 Roadmap.md
+!examples/demo-vault/Notebook/Reading List.md
+!examples/demo-vault/Notebook/Research.md
+!examples/demo-vault/Notebook/Skill Matrix.md
+!examples/demo-vault/index.md
+!src/engine.sh
+!src/quartz.yaml
+!src/render.js
+!src/server.js
+!src/source.js
+!src/start.sh
+!src/sync.js
+!web/app.webmanifest
+!web/apple.png
+!web/boot.js
+!web/draw.js
+!web/graph.js
+!web/icon.png
+!web/icon.svg
+!web/layout.js
+!web/mobile.css

@@ -2,6 +2,8 @@ services:
   viewer:
     environment:
       SOURCE: git
+    tmpfs:
+      - /run/qm-ssh:mode=0755,noexec,nosuid,nodev
     secrets:
       - deploy_key
       - known_hosts

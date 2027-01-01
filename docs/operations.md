@@ -1,6 +1,20 @@
 # Operations
 
-Start with the [demo](../README.md). Copy `.env.example` to `.env`. Compose interpolates these values at container creation. Recreate the service after changing settings. Use the same `-f` flags on every command for the source you selected.
+Start with the [demo](../README.md). The first build downloads public dependencies and serves a synthetic notebook. Copy `.env.example` to `.env`. Compose interpolates these values at container creation. Recreate the service after changing settings. Use the same `-f` flags on every command for the source you selected.
+
+## Explore the demo
+
+Purple dots represent notes, hollow green circles represent tags and amber marks the selection. Pinch to zoom or use the controls in the full graph. The toolbar includes search, the explorer and the theme switch. On iOS you can try Safari’s Add to Home Screen for a standalone window.
+
+## Sources
+
+Stop the demo first. Use a separate Compose project and volume for each vault. A failed update can leave the last successful site online. Check [site availability](http://localhost:8080/healthz) and verify the actual contents before granting access.
+
+| Source | Settings in `.env` | Start command |
+| --- | --- | --- |
+| Local folder | `VAULT_PATH=/absolute/path/to/vault` | `docker compose -f compose.yaml -f compose.local.yaml up --build -d` |
+| Public GitHub | `SOURCE=git` and `GIT_REPO=https://github.com/OWNER/REPOSITORY.git` | `docker compose up --build -d` |
+| Private GitHub | [Configure a deploy key and trusted host keys](#private-github) | `docker compose -f compose.yaml -f compose.git.yaml up --build -d` |
 
 ## Settings
 
@@ -58,7 +72,7 @@ For public GitHub set `SOURCE=git` and `GIT_REPO=https://github.com/OWNER/REPOSI
    docker compose -f compose.yaml -f compose.git.yaml logs --tail 20 viewer
    ```
 
-Secrets are runtime file mounts. Startup copies them with mode 0400 into the container under `/run`, then drops privileges. Recreate the container when rotating keys. Revoke unused keys on GitHub. Never export a running container as a shareable image.
+Secrets are runtime file mounts. Startup copies them with mode 0400 to a temporary memory filesystem at `/run/qm-ssh`, then drops privileges. Recreate the container when rotating keys. Revoke unused keys on GitHub. Never export a running container as a shareable image.
 
 ## Networking
 

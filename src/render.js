@@ -127,7 +127,12 @@ export function render(work, input, source, host) {
   }
   // Include licenses with the generated browser bundles.
   const notices = [
+    "LICENSE",
+    "docs/FLEXSEARCH-LICENSE.txt",
     ".engine/LICENSE.txt",
+    ".engine/node_modules/@lucide/icons/LICENSE",
+    ".engine/node_modules/micromorph/LICENSE",
+    // The enabled Quartz Community plugins share this notice.
     ".engine/node_modules/@quartz-community/search/LICENSE",
     ...["d3-force", "d3-dispatch", "d3-timer", "d3-quadtree", "katex"].map(
       (name) => "node_modules/" + name + "/LICENSE",

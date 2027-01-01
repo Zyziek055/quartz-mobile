@@ -31,18 +31,15 @@ export function subdirectory(root, sub) {
 // Re-emit a narrow set of metadata. Quartz never sees arbitrary plugin options.
 function markdown(buffer) {
   const text = new TextDecoder("utf-8", { fatal: true }).decode(buffer).replaceAll("\r\n", "\n")
-  if (!/^---/.test(text)) return text
-  const match = /^---[ \t]*\n([\s\S]*?)^---[ \t]*(?:\n|$)/m.exec(text)
+  const header = text.trimStart()
+  if (!header.startsWith("---")) return text
+  const match = /^---[ \t]*\n([\s\S]*?)^---[ \t]*(?:\n|$)/m.exec(header)
   if (!match || match.index) throw Error("Expected YAML frontmatter")
   const meta = parse(match[1], { maxAliasCount: 0 }) ?? {}
   if (typeof meta !== "object" || Array.isArray(meta)) throw Error("Invalid frontmatter")
   for (const [key, value] of Object.entries(meta)) {
-    if (
-      /^(draft|private|unlisted|encrypted|password)$/i.test(key) &&
-      String(value).toLowerCase() !== "false"
-    )
-      return
-    if (/^publish$/i.test(key) && String(value).toLowerCase() !== "true") return
+    if (/^(draft|private|unlisted|encrypted|password)$/i.test(key.trim()) && value !== false) return
+    if (/^publish$/i.test(key.trim()) && value !== true) return
   }
   const allowed = {}
   for (const key of ["title", "tags", "aliases", "description"]) {
@@ -57,7 +54,7 @@ function markdown(buffer) {
     }
     allowed[key] = meta[key]
   }
-  return "---\n" + stringify(allowed) + "---\n" + text.slice(match[0].length)
+  return "---\n" + stringify(allowed) + "---\n" + header.slice(match[0].length)
 }
 
 export function stage(root, dir, env) {
@@ -139,7 +136,7 @@ export function checkout(cache, repo, branch, localTest = false) {
         GIT_TERMINAL_PROMPT: "0",
         GIT_ALLOW_PROTOCOL: localTest ? "file" : ssh ? "ssh" : "https",
         GIT_SSH_COMMAND:
-          "ssh -F /dev/null -i /run/key -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/run/hosts -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=15",
+          "ssh -F /dev/null -i /run/qm-ssh/key -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/run/qm-ssh/hosts -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=15",
       },
     })
   git("init", "-q")

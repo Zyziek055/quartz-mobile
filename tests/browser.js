@@ -99,15 +99,19 @@ for (const engine of [webkit, chromium]) {
             type,
             touchPoints: xs.map((x, id) => ({ x, y: 190, id })),
           })
-        const before = await canvas.evaluate((c) => c.toDataURL())
+        const snapshot = () => canvas.evaluate((c) => c.toDataURL())
+        const before = await snapshot()
         await touch("touchStart", 110, 205)
         await touch("touchMove", 75, 300)
         await touch("touchEnd")
+        await p.waitForTimeout(120)
+        const pinched = await snapshot()
+        assert.notEqual(pinched, before, "Pinch must change the graph")
         await touch("touchStart", 180)
         await touch("touchMove", 220)
         await touch("touchEnd")
         await p.waitForTimeout(120)
-        assert.notEqual(await canvas.evaluate((c) => c.toDataURL()), before)
+        assert.notEqual(await snapshot(), pinched, "Pan must change the graph")
       }
       for (const action of ["Zoom in", "Zoom out", "Fit graph"]) await click(action)
       await p.waitForTimeout(100)

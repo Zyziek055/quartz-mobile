@@ -79,12 +79,18 @@ test("filters all output and stages only permitted files", (t) => {
     write(file, secret)
   for (const [i, param] of [
     "draft: true",
+    "draft: [false]",
+    "publish: [true]",
+    'private: "false"',
+    '"private ": true',
     "private: yes",
     "publish: false",
     "password: value",
     "unlisted: true",
   ].entries())
     write(i + ".md", "---\n" + param + "\n---\n" + secret)
+  write("leading.md", "\r\n  ---\r\nprivate: true\r\n---\r\n" + secret)
+  write("visible.md", "---\nprivate: false\npublish: true\n---\nVisible")
   write(
     "a.md",
     "---\ntitle: Hello\ncustom: " +
@@ -97,22 +103,30 @@ test("filters all output and stages only permitted files", (t) => {
   for (const dir of ["../other", "/abs", "sub/../x", "external", "Private", ".git"])
     assert.throws(() => subdirectory(vault, dir))
   assert.throws(() => checkout("unused", "https://user:example@github.com/org/repo.git", "main"))
+  function checkOutput() {
+    for (const file of fs.readdirSync(site, { recursive: true })) {
+      const f = site + "/" + file
+      if (fs.statSync(f).isFile()) assert(!fs.readFileSync(f).includes(secret), file)
+    }
+  }
   env.EXCLUDE = "skip.md"
   assert(update(env))
+  assert(index().visible.content.includes("Visible"))
+  checkOutput()
   assert(!fs.existsSync(site + "/photo.jpg"))
   assert.equal(index().index.note, false)
   assert(index().a.content.includes("Public text"))
   env.ATTACHMENTS = "true"
   assert(update(env))
   assert.equal(fs.readFileSync(site + "/photo.jpg", "utf8"), "TEST_IMAGE_011")
-  for (const file of fs.readdirSync(site, { recursive: true })) {
-    const f = site + "/" + file
-    if (fs.statSync(f).isFile()) assert(!fs.readFileSync(f).includes(secret), file)
-  }
+  checkOutput()
   const html = fs.readFileSync(site + "/a.html", "utf8")
   assert.equal(html.match(/<h1/g).length, 1)
   assert(!html.includes("<script>alert"))
   assert(!html.includes("cdn.jsdelivr"))
+  const notices = fs.readFileSync(site + "/static/licenses.txt", "utf8")
+  for (const name of ["FlexSearch", "Lucide", "Nate Moore", "quartz-mobile", "jackyzha0"])
+    assert(notices.includes(name), name)
   assert(!fs.existsSync(site + "/index.xml"))
   assert(!fs.existsSync(site + "/sitemap.xml"))
   env.INCLUDE = "x/**"
