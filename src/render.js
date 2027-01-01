@@ -115,6 +115,19 @@ export function render(work, input, source, host) {
     index[slug].note = slug !== "index" || !source.generated
   }
   fs.writeFileSync(indexFile, JSON.stringify(index))
+  // Quartz imports the router after its components. A quick page change in
+  // WebKit can cancel that last request. Keep the order in one local module.
+  const postscript = fs.readdirSync(site).find((f) => /^postscript-[\da-f]+\.js$/.test(f))
+  if (!postscript) throw Error("Missing Quartz script loader")
+  const loader = path.join(site, postscript)
+  buildSync({
+    entryPoints: [loader],
+    bundle: true,
+    format: "esm",
+    minify: true,
+    outfile: loader,
+    allowOverwrite: true,
+  })
   const skip = new Set()
   for (const f of fs.readdirSync(assets)) {
     if (

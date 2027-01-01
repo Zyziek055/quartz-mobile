@@ -52,6 +52,8 @@ for (const engine of [webkit, chromium]) {
       })
       p.on("request", (r) => {
         if (!r.url().startsWith(base)) errors.push(r.url())
+        if (r.url().startsWith(base + "static/scripts/"))
+          errors.push("Unbundled script: " + r.url())
       })
       // Record text actually painted by the native canvas, including its tap target.
       await p.addInitScript(() => {
@@ -164,6 +166,7 @@ for (const engine of [webkit, chromium]) {
       await p.locator(".katex").first().waitFor()
       await p.goto(base + "learning/relu")
       await p.locator("pre code").waitFor()
+      await p.waitForFunction(() => typeof window.spaNavigate === "function")
       if (width === 402) {
         await p.locator(".mobile-explorer").click()
         await p.locator(".explorer-ul a").first().waitFor()
