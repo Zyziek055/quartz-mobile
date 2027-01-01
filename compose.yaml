@@ -1,0 +1,21 @@
+services:
+  viewer:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8080}:8080"
+    environment:
+      SOURCE: ${SOURCE:-demo}
+      GIT_REPO: ${GIT_REPO:-}
+      GIT_BRANCH: ${GIT_BRANCH:-main}
+      VAULT_SUBDIR: ${VAULT_SUBDIR:-}
+      POLL_SECONDS: ${POLL_SECONDS:-120}
+      INCLUDE: ${INCLUDE:-}
+      EXCLUDE: ${EXCLUDE:-}
+      ATTACHMENTS: ${ATTACHMENTS:-false}
+      SITE_HOST: ${SITE_HOST:-localhost:8080}
+    volumes:
+      - releases:/data
+volumes:
+  releases:

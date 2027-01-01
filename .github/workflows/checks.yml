@@ -1,0 +1,29 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run engine
+      - run: npm test
+      - run: |
+          docker compose config -q
+          VAULT_PATH="$PWD/examples/demo-vault" docker compose -f compose.yaml -f compose.local.yaml config -q
+          docker compose -f compose.yaml -f compose.git.yaml config -q
+          docker compose up --build -d --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:8080/healthz
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run browser
+      - if: always()
+        run: docker compose down -v

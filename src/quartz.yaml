@@ -1,0 +1,145 @@
+configuration:
+  pageTitle: Quartz Mobile
+  pageTitleSuffix: ""
+  enableSPA: true
+  enablePopovers: false
+  prefetch: "off"
+  analytics: null
+  locale: en-US
+  baseUrl: localhost:8080
+  ignorePatterns: []
+  theme:
+    fontOrigin: local
+    cdnCaching: true
+    typography:
+      header: system-ui
+      body: system-ui
+      code: monospace
+    colors:
+      lightMode:
+        light: "#fdfcff"
+        lightgray: "#e5e5e5"
+        gray: "#727272"
+        darkgray: "#4e4e4e"
+        dark: "#2b2b2b"
+        secondary: "#663bbc"
+        tertiary: "#127368"
+        highlight: rgba(143, 159, 169, 0.15)
+        textHighlight: "#fff23688"
+      darkMode:
+        light: "#111116"
+        lightgray: "#33323f"
+        gray: "#aaa6bf"
+        darkgray: "#d3d0e0"
+        dark: "#f5f2ff"
+        secondary: "#bea4ff"
+        tertiary: "#83e1d1"
+        highlight: rgba(143, 159, 169, 0.15)
+        textHighlight: "#b3aa0288"
+  links:
+    markdownLinkResolution: shortest
+  contentIndex:
+    enableRSS: false
+    enableSiteMap: false
+plugins:
+  - source: "@quartz-community/syntax-highlighting"
+    enabled: true
+    options:
+      theme:
+        light: github-light
+        dark: github-dark
+    order: 60
+  - source: "@quartz-community/github-flavored-markdown"
+    enabled: true
+    order: 30
+  - source: "@quartz-community/obsidian-flavored-markdown"
+    enabled: true
+    options:
+      mermaid: false
+      enableInHtmlEmbed: false
+      enableCheckbox: false
+    order: 40
+  - source: "@quartz-community/description"
+    enabled: true
+    order: 70
+  - source: "@quartz-community/latex"
+    enabled: true
+    options:
+      renderEngine: katex
+    order: 80
+  - source: "@quartz-community/content-page"
+    enabled: true
+  - source: "@quartz-community/folder-page"
+    enabled: true
+  - source: "@quartz-community/tag-page"
+    enabled: true
+  - source: "@quartz-community/explorer"
+    options:
+      useSavedState: false
+    enabled: true
+    layout:
+      position: left
+      priority: 50
+  - source: "@quartz-community/search"
+    enabled: true
+    layout:
+      position: left
+      priority: 20
+      group: toolbar
+      groupOptions:
+        grow: true
+  - source: "@quartz-community/backlinks"
+    enabled: true
+    layout:
+      position: right
+      priority: 50
+  - source: "@quartz-community/article-title"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 10
+  - source: "@quartz-community/tag-list"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 30
+  - source: "@quartz-community/page-title"
+    enabled: true
+    layout:
+      position: left
+      priority: 10
+  - source: "@quartz-community/darkmode"
+    enabled: true
+    layout:
+      position: left
+      priority: 30
+      group: toolbar
+  - source: "@quartz-community/spacer"
+    enabled: true
+    options: {}
+    order: 25
+    layout:
+      position: left
+      priority: 25
+      display: mobile-only
+layout:
+  groups:
+    toolbar:
+      priority: 35
+      direction: row
+      gap: 0.5rem
+  byPageType:
+    "404":
+      positions:
+        beforeBody: []
+        left: []
+        right: []
+    content: {}
+    folder:
+      exclude:
+        - backlinks
+    tag:
+      exclude:
+        - backlinks
+    canvas: {}
+    bases: {}

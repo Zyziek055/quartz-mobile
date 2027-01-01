@@ -1,0 +1,23 @@
+# Architecture
+
+One Compose service runs a small Node HTTP server and a worker thread. The worker performs one synchronous publication at a time and schedules the next attempt only after completion. The server continues serving the active directory during fetch, parsing and validation.
+
+1. **Source** — `src/source.js` selects the bundled demo, a read-only mount or a shallow Git fetch. The Git worktree lives in a dedicated cache. A detached checkout and clean remove deleted and untracked files there. External commands use argument arrays and a restricted environment. Only the test harness enables local Git transport.
+2. **Stage** — an ephemeral directory contains only eligible files. The vault cannot supply Quartz configuration or plugins. A missing root note gets a generated homepage. SHA-256 covers selected names and bytes, publication settings, frontend, build scripts and the application lockfile. An unchanged fingerprint skips Quartz. Scanning and hashing still read the selected files each poll.
+3. **Render** — `src/quartz.yaml` configures Quartz's built-in frontmatter, slug and content index pipeline plus selected community plugins. `src/render.js` invokes the pinned CLI with explicit input, output and config paths and one worker. The upstream checkout is never patched. A parse5 output pass externalizes the index loader, drops CDN resources and self-canonical links that the SPA would treat as redirects, uses the explorer's built-in sorting defaults and adds local CSS, icons, manifest and script. It preserves heading anchors when removing a duplicate first heading. These DOM and asset conventions are integration points to retest on upgrades.
+4. **Activate** — each staged note must have a nonempty page and an index entry. Additional checks cover the homepage and frontend. Within a single named volume, the worker renames a completed directory and atomically replaces `current` with a temporary symlink. `previous` retains the preceding build. Only `current/site` is served. A failed attempt is retried and diagnostics omit command output.
+5. **Browse** — `web/boot.js` resolves assets from the script URL and shares one index promise with Quartz. The adapter marks original note entries so generated folders, tags and fallback homepages do not count as notes. A real home note counts even without links. The demo has 19 notes and two tag nodes. `web/graph.js` mounts on SPA navigation and cleans up on prenavigation. `layout.js` builds undirected edges from real links and tag membership. Separate D3 simulations lay out the card and dialog. `draw.js` places labels around nodes, suppresses overlaps, and hit-tests both labels and dots. The same canvas implementation handles desktop and touch. The DOM list provides a keyboard-accessible alternative.
+
+## Limits
+
+- Read-only publishing. No editing, built-in login, offline notebook, encrypted vault support, Obsidian plugins, Mermaid, remote embeds, submodules or Git LFS downloads.
+- Use canonical links. Alias redirect pages, feeds, sitemaps and social image generation are disabled. The paths `tags`, `static`, `healthz` and `404` are reserved. Duplicate normalized paths fail the build. Keep note names distinct from generated routes.
+- Local folders can change during a scan. A subsequent poll reconciles changes. Each request resolves the active release independently. A tab opened before activation can retain old index data or request retired assets. Reload after updates.
+- Full rebuilds require disk space for input, the build and retained releases. The browser downloads the full index. Dense graphs hide some labels until zoomed. Layout is synchronous. Very large or media-heavy vaults may exceed available resources. Single instance only.
+- The base image and npm dependencies are pinned. Debian packages follow the base distribution's repositories. This is not a bit-for-bit reproducible image.
+
+## Third-party software
+
+- [Quartz 5.6.0](https://github.com/jackyzha0/quartz/tree/c133b7950103698a4fdeb8262f14642c1523d9da) is MIT licensed, © 2021 jackyzha0. [Upstream notice](QUARTZ-LICENSE.txt). `src/engine.sh` checks the archive SHA-256 and uses its npm lockfile. Quartz Community plugins are installed from that same lock.
+- [D3 Force](https://github.com/d3/d3-force) and its helper modules provide graph physics (ISC). [KaTeX](https://github.com/KaTeX/KaTeX) supplies local math styles and fonts (MIT). Browser notices are copied into `static/licenses.txt`.
+- YAML, parse5 and esbuild support publishing. Playwright and Prettier are development tools. See the npm packages for individual licenses. The runtime also includes Node.js, Git, OpenSSH and Debian utilities under their respective licenses.

@@ -1,0 +1,13 @@
+{
+  "name": "Quartz Mobile",
+  "short_name": "Quartz",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "theme_color": "#111116",
+  "background_color": "#111116",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "apple.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

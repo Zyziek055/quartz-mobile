@@ -1,0 +1,27 @@
+{
+  "name": "quartz-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.22"
+  },
+  "scripts": {
+    "engine": "sh src/engine.sh",
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "browser": "node tests/browser.js && node tests/large.js"
+  },
+  "dependencies": {
+    "d3-force": "3.0.1",
+    "esbuild": "0.28.2",
+    "katex": "0.19.8",
+    "parse5": "8.1.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}

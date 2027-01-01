@@ -1,0 +1,11 @@
+services:
+  viewer:
+    environment:
+      SOURCE: local
+    volumes:
+      - type: bind
+        source: ${VAULT_PATH:?Set VAULT_PATH}
+        target: /vault
+        read_only: true
+        bind:
+          create_host_path: false

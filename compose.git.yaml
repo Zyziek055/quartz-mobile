@@ -1,0 +1,12 @@
+services:
+  viewer:
+    environment:
+      SOURCE: git
+    secrets:
+      - deploy_key
+      - known_hosts
+secrets:
+  deploy_key:
+    file: ${DEPLOY_KEY:-./secrets/deploy_key}
+  known_hosts:
+    file: ${KNOWN_HOSTS:-./secrets/known_hosts}
